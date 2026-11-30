@@ -1,5 +1,9 @@
 # my-workbench-mobile
 
+## 分支约定
+
+默认直接在 `main` 分支开发，不另开功能分支。
+
 ## Agent skills
 
 ### Issue tracker
