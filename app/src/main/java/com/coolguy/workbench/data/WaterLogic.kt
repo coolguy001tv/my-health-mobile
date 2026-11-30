@@ -44,6 +44,34 @@ object WaterLogic {
         return data.copy(days = days, settings = Settings(goalMl, cupMl))
     }
 
+    // Days without records (not at the office) are skipped, not counted as breaks.
+    fun currentStreak(days: Map<String, DayRecord>, today: LocalDate): Int {
+        val earliest = days.keys.minOrNull()?.let(LocalDate::parse) ?: return 0
+        var streak = 0
+        var day = today
+        // Today still in progress: only broke once the day is over.
+        val todayRecord = days[dateKey(today)]
+        if (todayRecord != null && isGoalMet(todayRecord)) streak++
+        while (day > earliest) {
+            day = day.minusDays(1)
+            val record = days[dateKey(day)] ?: continue
+            if (!isGoalMet(record)) break
+            streak++
+        }
+        return streak
+    }
+
+    // Same rule as currentStreak, over all recorded days.
+    fun bestStreak(days: Map<String, DayRecord>): Int {
+        var best = 0
+        var run = 0
+        for (day in days.toSortedMap().values) {
+            run = if (isGoalMet(day)) run + 1 else 0
+            best = maxOf(best, run)
+        }
+        return best
+    }
+
     fun settingsError(goalMl: Int?, cupMl: Int?): String? = when {
         goalMl == null || cupMl == null -> "请输入数字"
         goalMl !in MIN_GOAL_ML..MAX_GOAL_ML -> "目标需在 $MIN_GOAL_ML–$MAX_GOAL_ML ml"

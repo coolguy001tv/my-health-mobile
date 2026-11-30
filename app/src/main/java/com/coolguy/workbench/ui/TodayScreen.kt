@@ -130,7 +130,12 @@ fun WorkbenchApp(vm: WorkbenchViewModel = viewModel()) {
                     vm.removeLastCup()
                 },
             )
-            WeekStrip(data = data, today = today, onMore = { showHistory = true })
+            WeekStrip(
+                data = data,
+                today = today,
+                streak = WaterLogic.currentStreak(data.days, today),
+                onMore = { showHistory = true },
+            )
         }
     }
 
@@ -232,7 +237,7 @@ private fun WaterCard(
 }
 
 @Composable
-private fun WeekStrip(data: AppData, today: LocalDate, onMore: () -> Unit) {
+private fun WeekStrip(data: AppData, today: LocalDate, streak: Int, onMore: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -244,6 +249,11 @@ private fun WeekStrip(data: AppData, today: LocalDate, onMore: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("最近 7 天", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "连续达标 $streak 天",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 TextButton(onClick = onMore) { Text("更多") }
             }
             Row(

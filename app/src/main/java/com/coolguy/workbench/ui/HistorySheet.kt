@@ -37,6 +37,12 @@ fun HistorySheet(data: AppData, onDismiss: () -> Unit) {
                 Text("还没有记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(24.dp))
             } else {
+                Text(
+                    "最长连续 ${WaterLogic.bestStreak(data.days)} 天",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
                 LazyColumn(modifier = Modifier.heightIn(max = 480.dp)) {
                     items(entries) { entry ->
                         val day = entry.value

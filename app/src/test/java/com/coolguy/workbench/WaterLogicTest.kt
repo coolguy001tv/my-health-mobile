@@ -104,6 +104,50 @@ class WaterLogicTest {
     }
 
     @Test
+    fun `streak skips days without records and breaks on a missed day`() {
+        // Mon/Tue met, Wed unrecorded (at home), Thu recorded under goal, Fri met.
+        val days = mapOf(
+            "2026-11-23" to metDay(),
+            "2026-11-24" to metDay(),
+            "2026-11-26" to metDay(500),
+            "2026-11-27" to metDay(),
+        )
+        assertEquals(1, WaterLogic.currentStreak(days, LocalDate.parse("2026-11-28")))
+        assertEquals(2, WaterLogic.bestStreak(days))
+    }
+
+    @Test
+    fun `today in progress does not break streak`() {
+        val days = mapOf(
+            "2026-11-28" to metDay(),
+            "2026-11-29" to metDay(),
+            "2026-11-30" to metDay(500),
+        )
+        // Today still under goal: streak shown as of yesterday.
+        assertEquals(2, WaterLogic.currentStreak(days, LocalDate.parse("2026-11-30")))
+        // Met today: today joins the run.
+        val met = days + ("2026-11-30" to metDay())
+        assertEquals(3, WaterLogic.currentStreak(met, LocalDate.parse("2026-11-30")))
+        assertEquals(3, WaterLogic.bestStreak(met))
+    }
+
+    @Test
+    fun `streak is zero when the latest recorded day missed goal`() {
+        val days = mapOf("2026-11-29" to metDay(500))
+        assertEquals(0, WaterLogic.currentStreak(days, LocalDate.parse("2026-11-30")))
+        assertEquals(0, WaterLogic.bestStreak(days))
+    }
+
+    @Test
+    fun `empty history has no streak`() {
+        assertEquals(0, WaterLogic.currentStreak(emptyMap(), LocalDate.parse("2026-11-30")))
+        assertEquals(0, WaterLogic.bestStreak(emptyMap()))
+    }
+
+    private fun metDay(ml: Int = 2000) =
+        DayRecord(2000, 500, listOf(CupRecord(1L, ml)))
+
+    @Test
     fun `app data round trips through json`() {
         val data = AppData(
             days = mapOf(today to DayRecord(2000, 500, listOf(CupRecord(123L, 500)))),
