@@ -1,0 +1,431 @@
+<!doctype html>
+<!--
+  PROTOTYPE — 一次性原型，不作交付。
+  问题：工作台图标方向 D（台面 + 模块）还缺什么？
+  5 个 D 的变体；双击打开，← → 或底部箭头切换，?variant=D1|D2|D3|D4|D5 可分享。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · 工作台图标方案</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131924;
+    --line: #242c3b;
+    --text: #e8edf6;
+    --muted: #8d98ad;
+    --accent: #5b8cff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  body { padding: 0 20px 150px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  .kicker {
+    font: 600 12px/1 ui-monospace, "Cascadia Mono", monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  header.top { padding: 48px 0 4px; }
+  h1 { font-size: 27px; margin: 12px 0 8px; letter-spacing: -.01em; }
+  .lead { color: var(--muted); max-width: 660px; margin: 0; }
+  .lead b { color: var(--text); font-weight: 600; }
+
+  section { margin-top: 30px; }
+  .section-label {
+    font: 600 12px/1 ui-monospace, "Cascadia Mono", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ---- 蒙版：近似启动器的裁切，真实形状由启动器决定 ---- */
+  .icon-mask { overflow: hidden; background: #fff; }
+  .icon-mask svg { display: block; width: 100%; height: 100%; }
+  .mask-squircle { border-radius: 22.5%; }
+  .mask-circle { border-radius: 50%; }
+  .mask-none { border-radius: 0; }
+
+  /* ---- 主展示 ---- */
+  .hero {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 36px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 30px;
+  }
+  .hero-stage { position: relative; width: 176px; height: 176px; flex: none; }
+  .guides {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; transition: opacity .15s;
+  }
+  .hero-stage.no-guides .guides { opacity: 0; }
+  .hero-meta {
+    font: 600 12px/1 ui-monospace, "Cascadia Mono", monospace;
+    color: var(--muted); letter-spacing: .08em;
+  }
+  .hero h2 { font-size: 22px; margin: 8px 0 10px; }
+  .hero p { margin: 0 0 10px; color: #c6cede; max-width: 560px; }
+  .hero .risk { color: var(--muted); }
+  .hero .risk b { color: #f0a8a8; font-weight: 600; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 18px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button {
+    background: transparent; border: 0; color: var(--muted);
+    padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .seg button.active { background: #1e2636; color: var(--text); }
+  .check { font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+  .check input { accent-color: var(--accent); vertical-align: -2px; margin-right: 6px; }
+
+  /* ---- 尺寸条 ---- */
+  .sizes {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 30px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 20px; padding: 28px 30px 24px;
+  }
+  .size-item { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .size-item figcaption { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* ---- 桌面模拟 + 说明 ---- */
+  .duo { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: start; }
+  .phone {
+    width: 300px; height: 540px; border-radius: 42px;
+    background: linear-gradient(165deg, #6f7fa6 0%, #a896a8 55%, #d9c3ab 100%);
+    box-shadow: 0 26px 60px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.28);
+    position: relative; overflow: hidden;
+    padding: 18px 18px 0;
+    flex: none;
+  }
+  .statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    color: rgba(255,255,255,.9); font-size: 12px; font-weight: 600;
+    padding: 2px 10px 0;
+  }
+  .statusbar .dots { display: flex; gap: 4px; }
+  .statusbar .dots i { display: block; width: 11px; height: 7px; border-radius: 2px; background: rgba(255,255,255,.8); }
+  .appgrid {
+    margin-top: 30px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 22px 8px; justify-items: center;
+  }
+  .ghost { width: 56px; height: 56px; border-radius: 15px; background: rgba(255,255,255,.20); }
+  .appicon { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .appicon span {
+    font-size: 11px; font-weight: 500; color: #fff;
+    text-shadow: 0 1px 3px rgba(20,24,40,.55);
+  }
+  .dock {
+    position: absolute; left: 18px; right: 18px; bottom: 18px; height: 84px;
+    border-radius: 26px; background: rgba(255,255,255,.30);
+    backdrop-filter: blur(10px);
+    display: flex; justify-content: space-around; align-items: center;
+  }
+  .dock .ghost { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.28); }
+
+  .info { display: flex; flex-direction: column; gap: 14px; }
+  .info-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .info-card h3 {
+    margin: 0 0 7px; font-size: 12px; color: var(--muted);
+    font-weight: 600; letter-spacing: .06em;
+  }
+  .info-card p { margin: 0; color: #c6cede; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+  footer { margin-top: 36px; font-size: 12.5px; color: #6f7a8f; max-width: 720px; }
+
+  /* ---- 切换条 ---- */
+  .switcher {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(10,13,20,.92);
+    border: 1px solid #2b3447; border-radius: 999px;
+    padding: 8px 10px;
+    box-shadow: 0 16px 42px rgba(0,0,0,.55);
+    backdrop-filter: blur(8px);
+    z-index: 50;
+  }
+  .switcher button {
+    width: 36px; height: 36px; border-radius: 50%; border: 0;
+    background: #1a2130; color: var(--text); font-size: 19px; line-height: 1;
+    cursor: pointer;
+  }
+  .switcher button:hover { background: #232c3f; }
+  .switcher .label {
+    min-width: 200px; text-align: center;
+    font-size: 14px; font-weight: 600; padding: 0 6px;
+  }
+
+  @media (max-width: 760px) {
+    .hero, .duo { grid-template-columns: 1fr; }
+    .hero-stage { margin: 0 auto; }
+    .switcher .label { min-width: 150px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">Prototype / Icon exploration</div>
+    <h1>工作台 · 启动图标</h1>
+    <p class="lead">
+      方向已定：<b>D 台面</b>——一条台面，上面立着多个模块。这一轮只改 D，前四版各补一个可能的“缺”：
+      基线（原样）、斜靠（去柱状图感）、台体（补家具感）、暖桌（补温度和留白），第五版把斜靠和台体合成。
+    </p>
+  </header>
+
+  <section>
+    <div class="section-label">当前方案 · 大图与安全区</div>
+    <div class="hero">
+      <div class="hero-stage" id="stage">
+        <div id="heroIcon"></div>
+        <svg class="guides" viewBox="0 0 108 108" aria-hidden="true">
+          <circle cx="54" cy="54" r="33" fill="none"
+                  stroke="#ff6363" stroke-opacity=".85" stroke-width=".9" stroke-dasharray="3 2.4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="hero-meta" id="heroMeta">方案 A / 共 4</div>
+        <h2 id="heroName">水位滴</h2>
+        <p id="heroWhy"></p>
+        <p class="risk"><b>风险：</b><span id="heroRisk"></span></p>
+        <div class="controls">
+          <div class="seg" id="maskSeg" role="group" aria-label="蒙版形状">
+            <button data-mask="squircle" class="active">圆角方</button>
+            <button data-mask="circle">圆形</button>
+            <button data-mask="none">无</button>
+          </div>
+          <label class="check"><input type="checkbox" id="guidesToggle" checked> 安全区参考线</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">真实尺寸</div>
+    <div class="sizes" id="sizes"></div>
+  </section>
+
+  <section>
+    <div class="section-label">桌面上 / 设计取舍</div>
+    <div class="duo">
+      <div class="phone" aria-label="桌面模拟">
+        <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="appgrid">
+          <div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div>
+          <div class="ghost"></div>
+          <div class="appicon" id="homeIcon"></div>
+          <div class="ghost"></div><div class="ghost"></div>
+        </div>
+        <div class="dock"><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div></div>
+      </div>
+      <div class="info">
+        <div class="info-card">
+          <h3>这个概念在说什么</h3>
+          <p id="infoWhy"></p>
+        </div>
+        <div class="info-card">
+          <h3>在真实桌面上的问题</h3>
+          <p id="infoRisk"></p>
+        </div>
+        <p class="hint">← → 切换。选中一个方案后，再产出 Android 自适应图标资源（前景 / 背景 / monochrome）。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    原型说明：本文件为一次性对比稿，图标仅为概念示意，不是最终 Android 资源。蒙版裁切为近似形状，真实形状由启动器决定；红色虚线圆为 66dp 安全区。未覆盖：Android 13 主题图标（monochrome）与动态取色，定稿后再验证。
+  </footer>
+
+</div>
+
+<div class="switcher">
+  <button id="prev" aria-label="上一个方案">‹</button>
+  <span class="label" id="swLabel">D1 · 台面基线</span>
+  <button id="next" aria-label="下一个方案">›</button>
+</div>
+
+<script>
+const VARIANTS = [
+  {
+    key: "D1",
+    name: "台面基线",
+    why: "上一轮选中的原样：三块模块直立排在台面上，像工具排好。干净对称，但也正是这一版让人觉得欠点什么。",
+    risk: "读成柱状图/数据报表；三块等宽、高度接近，找不到视觉重点。",
+    svg: () => `
+      <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="108" fill="#101A30"/>
+        <rect x="28" y="64" width="52" height="9" rx="4.5" fill="#E9EDF5"/>
+        <rect x="35" y="42" width="12" height="22" rx="4" fill="#6EA8FF"/>
+        <rect x="49.5" y="32" width="12" height="32" rx="6" fill="#F0C880"/>
+        <rect x="64" y="47" width="12" height="17" rx="4" fill="#67D4BE"/>
+      </svg>`
+  },
+  {
+    key: "D2",
+    name: "斜靠",
+    why: "让右侧那块斜靠在中间那块上，像书或工具随手靠在台上；每块加一道接触阴影。一眼不再是柱状图，有了“被摆用过”的生气。",
+    risk: "斜的那块在 24px 会糊进相邻的块；倾角调大就不稳，调小又看不出斜。",
+    svg: () => `
+      <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="108" fill="#101A30"/>
+        <rect x="28" y="64" width="52" height="9" rx="4.5" fill="#E9EDF5"/>
+        <ellipse cx="41" cy="65" rx="8" ry="1.4" fill="#000000" opacity=".22"/>
+        <ellipse cx="55.5" cy="65" rx="8" ry="1.4" fill="#000000" opacity=".22"/>
+        <ellipse cx="69" cy="65" rx="7" ry="1.4" fill="#000000" opacity=".22"/>
+        <rect x="35" y="42" width="12" height="22" rx="4" fill="#6EA8FF"/>
+        <rect x="49.5" y="32" width="12" height="32" rx="6" fill="#F0C880"/>
+        <rect x="62" y="46" width="11" height="18" rx="3.5" fill="#67D4BE" transform="rotate(-16 67.5 64)"/>
+      </svg>`
+  },
+  {
+    key: "D3",
+    name: "台体",
+    why: "给台面做出厚度：亮面 + 深侧面，像一件真正的桌子/搁板，模块落在台面上。台体本身成为“工作台”的强信号。",
+    risk: "明暗两面在小尺寸下可能只剩一条粗白杠；厚度做反会像抽屉而不是桌面。",
+    svg: () => `
+      <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="108" fill="#101A30"/>
+        <rect x="29" y="60" width="50" height="7" rx="3.5" fill="#E9EDF5"/>
+        <path d="M29 65 H79 V70 Q79 73.5 75.5 73.5 H32.5 Q29 73.5 29 70 Z" fill="#8C9CBF"/>
+        <ellipse cx="42" cy="61" rx="8" ry="1.3" fill="#000000" opacity=".18"/>
+        <ellipse cx="56" cy="61" rx="8" ry="1.3" fill="#000000" opacity=".18"/>
+        <ellipse cx="70" cy="61" rx="8" ry="1.3" fill="#000000" opacity=".18"/>
+        <rect x="36" y="41" width="12" height="19" rx="4" fill="#6EA8FF"/>
+        <rect x="50" y="31" width="12" height="29" rx="6" fill="#F0C880"/>
+        <rect x="64" y="45" width="12" height="15" rx="4" fill="#67D4BE"/>
+      </svg>`
+  },
+  {
+    key: "D4",
+    name: "暖桌",
+    why: "换暖色纸感底，台面做成木色，模块减到两个、留出大片空白。更私人、更安静，更像“我的工作台”。",
+    risk: "暖木色偏生活类，和深色科技感不统一；模块减到两个后，“多模块”的叙事变弱。",
+    svg: () => `
+      <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="108" fill="#F4EFE5"/>
+        <rect x="28" y="60" width="52" height="7" rx="3.5" fill="#C99C63"/>
+        <path d="M28 65 H80 V70 Q80 73.5 76.5 73.5 H31.5 Q28 73.5 28 70 Z" fill="#A87C47"/>
+        <ellipse cx="48" cy="61" rx="15" ry="1.3" fill="#5A3E1E" opacity=".22"/>
+        <ellipse cx="70.5" cy="61" rx="7" ry="1.3" fill="#5A3E1E" opacity=".22"/>
+        <rect x="36" y="28" width="24" height="32" rx="8" fill="#1B54D6"/>
+        <rect x="65" y="45" width="11" height="15" rx="5" fill="#2F9E8A"/>
+      </svg>`
+  },
+  {
+    key: "D5",
+    name: "斜靠台体",
+    why: "把 D2 和 D3 合起来：台面有厚度（亮面 + 深侧面），右侧那块斜靠在中间块上，每块带接触阴影。既有家具感，又不再是柱状图。",
+    risk: "元素最多的一版：厚度、阴影、斜角三个细节在 24px 会互相挤掉；台面加厚后整体重心偏下。",
+    svg: () => `
+      <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="108" fill="#101A30"/>
+        <rect x="29" y="60" width="50" height="7" rx="3.5" fill="#E9EDF5"/>
+        <path d="M29 65 H79 V70 Q79 73.5 75.5 73.5 H32.5 Q29 73.5 29 70 Z" fill="#8C9CBF"/>
+        <ellipse cx="42" cy="61" rx="8" ry="1.3" fill="#000000" opacity=".18"/>
+        <ellipse cx="56" cy="61" rx="8" ry="1.3" fill="#000000" opacity=".18"/>
+        <ellipse cx="68" cy="61" rx="7" ry="1.3" fill="#000000" opacity=".18"/>
+        <rect x="36" y="41" width="12" height="19" rx="4" fill="#6EA8FF"/>
+        <rect x="50" y="31" width="12" height="29" rx="6" fill="#F0C880"/>
+        <rect x="62" y="42" width="11" height="18" rx="3.5" fill="#67D4BE" transform="rotate(-16 67.5 60)"/>
+      </svg>`
+  }
+];
+
+const SIZES = [
+  [192, "192 px · 商店"],
+  [108, "108 dp · 自适应源"],
+  [72, "72 px · xxxhdpi"],
+  [48, "48 px · 1x 桌面"],
+  [32, "32 px"],
+  [24, "24 px"]
+];
+
+let current = 0;
+let mask = "squircle";
+
+const q = (s) => document.querySelector(s);
+
+function iconWrap(v, size) {
+  return `<div class="icon-mask mask-${mask}" style="width:${size}px;height:${size}px">${v.svg()}</div>`;
+}
+
+function render() {
+  const v = VARIANTS[current];
+  q("#swLabel").textContent = `${v.key} · ${v.name}`;
+  q("#heroMeta").textContent = `方案 ${v.key} / 共 ${VARIANTS.length}`;
+  q("#heroName").textContent = v.name;
+  q("#heroWhy").textContent = v.why;
+  q("#heroRisk").textContent = v.risk;
+  q("#infoWhy").textContent = v.why;
+  q("#infoRisk").textContent = v.risk;
+  q("#heroIcon").innerHTML = iconWrap(v, 176);
+  q("#homeIcon").innerHTML = iconWrap(v, 56) + "<span>工作台</span>";
+  q("#sizes").innerHTML = SIZES.map(([s, label]) => `
+    <figure class="size-item">
+      ${iconWrap(v, s)}
+      <figcaption>${label}</figcaption>
+    </figure>`).join("");
+  document.querySelectorAll("#maskSeg button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.mask === mask)
+  );
+}
+
+function step(dir) {
+  current = (current + dir + VARIANTS.length) % VARIANTS.length;
+  render();
+  syncUrl();
+}
+
+function syncUrl() {
+  const u = new URL(location.href);
+  u.searchParams.set("variant", VARIANTS[current].key);
+  try { history.replaceState(null, "", u); } catch (_) { /* file:// 下个别浏览器会拒绝 */ }
+}
+
+function init() {
+  const key = (new URLSearchParams(location.search).get("variant") || "D1").toUpperCase();
+  const idx = VARIANTS.findIndex((v) => v.key === key);
+  current = idx >= 0 ? idx : 0;
+  render();
+}
+
+q("#prev").addEventListener("click", () => step(-1));
+q("#next").addEventListener("click", () => step(1));
+
+q("#maskSeg").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-mask]");
+  if (!btn) return;
+  mask = btn.dataset.mask;
+  render();
+});
+
+q("#guidesToggle").addEventListener("change", (e) => {
+  q("#stage").classList.toggle("no-guides", !e.target.checked);
+});
+
+window.addEventListener("keydown", (e) => {
+  const el = document.activeElement;
+  if (el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+
+init();
+</script>
+</body>
+</html>
