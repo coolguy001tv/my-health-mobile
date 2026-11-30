@@ -20,11 +20,13 @@ class WorkbenchStore(private val context: Context) {
 
     val data: Flow<AppData> = context.workbenchDataStore.data.map { decode(it[dataKey]) }
 
-    suspend fun update(transform: (AppData) -> AppData) {
+    suspend fun update(transform: (AppData) -> AppData): AppData {
+        var updated = AppData()
         context.workbenchDataStore.edit { prefs ->
-            val updated = transform(decode(prefs[dataKey]))
+            updated = transform(decode(prefs[dataKey]))
             prefs[dataKey] = json.encodeToString(AppData.serializer(), updated)
         }
+        return updated
     }
 
     private fun decode(raw: String?): AppData =

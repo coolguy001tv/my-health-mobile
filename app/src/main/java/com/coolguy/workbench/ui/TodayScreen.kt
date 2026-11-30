@@ -40,8 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -71,6 +74,8 @@ fun WorkbenchApp(vm: WorkbenchViewModel = viewModel()) {
     val snackbar = remember { SnackbarHostState() }
     var showSettings by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var ringCenter by remember { mutableStateOf<Offset?>(null) }
+    val celebrate by vm.celebrate.collectAsState()
 
     var today by remember { mutableStateOf(LocalDate.now()) }
     LaunchedEffect(Unit) {
@@ -86,57 +91,57 @@ fun WorkbenchApp(vm: WorkbenchViewModel = viewModel()) {
     val cupMl = day?.cupMl ?: data.settings.cupMl
     val ml = day?.let(WaterLogic::totalMl) ?: 0
     val cupCount = day?.records?.size ?: 0
-    val goalMet = ml >= goalMl
-
-    var previousGoalMet by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(goalMet) {
-        if (previousGoalMet == false && goalMet) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            snackbar.showSnackbar("今日已达标")
-        }
-        previousGoalMet = goalMet
+    LaunchedEffect(celebrate) {
+        if (celebrate == 0) return@LaunchedEffect
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        snackbar.currentSnackbarData?.dismiss()
+        snackbar.showSnackbar("今日已达标")
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("工作台") },
-                actions = { TextButton(onClick = { showSettings = true }) { Text("设置") } },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(today.format(DATE_FMT), style = MaterialTheme.typography.titleMedium)
-            WaterCard(
-                ml = ml,
-                goalMl = goalMl,
-                cupMl = cupMl,
-                cupCount = cupCount,
-                lastDrinkAt = day?.records?.lastOrNull()?.atEpochMs,
-                onAdd = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    vm.addCup()
-                },
-                onUndo = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    vm.removeLastCup()
-                },
-            )
-            WeekStrip(
-                data = data,
-                today = today,
-                streak = WaterLogic.currentStreak(data.days, today),
-                onMore = { showHistory = true },
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("工作台") },
+                    actions = { TextButton(onClick = { showSettings = true }) { Text("设置") } },
+                )
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(today.format(DATE_FMT), style = MaterialTheme.typography.titleMedium)
+                WaterCard(
+                    ml = ml,
+                    goalMl = goalMl,
+                    cupMl = cupMl,
+                    cupCount = cupCount,
+                    lastDrinkAt = day?.records?.lastOrNull()?.atEpochMs,
+                    onRingCenter = { ringCenter = it },
+                    onAdd = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        vm.addCup()
+                    },
+                    onUndo = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        vm.removeLastCup()
+                    },
+                )
+                WeekStrip(
+                    data = data,
+                    today = today,
+                    streak = WaterLogic.currentStreak(data.days, today),
+                    onMore = { showHistory = true },
+                )
+            }
         }
+        Confetti(trigger = celebrate, center = ringCenter, modifier = Modifier.fillMaxSize())
     }
 
     if (showSettings) {
@@ -161,6 +166,7 @@ private fun WaterCard(
     cupMl: Int,
     cupCount: Int,
     lastDrinkAt: Long?,
+    onRingCenter: (Offset) -> Unit,
     onAdd: () -> Unit,
     onUndo: () -> Unit,
 ) {
@@ -183,7 +189,12 @@ private fun WaterCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.onGloballyPositioned {
+                    onRingCenter(it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f))
+                },
+            ) {
                 CircularProgressIndicator(
                     progress = { animatedFraction },
                     modifier = Modifier.size(200.dp),
