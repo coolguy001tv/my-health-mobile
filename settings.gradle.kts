@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "my-workbench-mobile"
+rootProject.name = "my-health-mobile"
 include(":app")
