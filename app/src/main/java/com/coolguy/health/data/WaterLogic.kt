@@ -41,7 +41,7 @@ object WaterLogic {
         } else {
             data.days + (todayKey to today.copy(goalMl = goalMl, cupMl = cupMl))
         }
-        return data.copy(days = days, settings = Settings(goalMl, cupMl))
+        return data.copy(days = days, settings = data.settings.copy(goalMl = goalMl, cupMl = cupMl))
     }
 
     // Days without records (not at the office) are skipped, not counted as breaks.

@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.coolguy.health.data.AppData
+import com.coolguy.health.data.BpLogic
 import com.coolguy.health.data.WaterLogic
+import com.coolguy.health.reminder.ReminderScheduler
 import com.coolguy.health.data.HealthStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,5 +49,34 @@ class HealthViewModel(app: Application) : AndroidViewModel(app) {
         if (WaterLogic.settingsError(goalMl, cupMl) != null) return
         val today = WaterLogic.dateKey(LocalDate.now())
         viewModelScope.launch { store.update { WaterLogic.applySettings(it, today, goalMl, cupMl) } }
+    }
+
+    fun saveReading(systolic: Int, diastolic: Int, heartRate: Int?) {
+        if (BpLogic.readingError(systolic, diastolic, heartRate) != null) return
+        val now = System.currentTimeMillis()
+        viewModelScope.launch {
+            store.update { BpLogic.addReading(it, now, systolic, diastolic, heartRate) }
+        }
+    }
+
+    fun removeReading(atEpochMs: Long) {
+        viewModelScope.launch { store.update { BpLogic.removeReading(it, atEpochMs) } }
+    }
+
+    fun setReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            store.update { it.copy(settings = it.settings.copy(reminderEnabled = enabled)) }
+            ReminderScheduler.scheduleNext(getApplication())
+        }
+    }
+
+    fun setPausedToday(paused: Boolean) {
+        val today = WaterLogic.dateKey(LocalDate.now())
+        viewModelScope.launch {
+            store.update {
+                it.copy(settings = it.settings.copy(pausedOn = if (paused) today else null))
+            }
+            ReminderScheduler.scheduleNext(getApplication())
+        }
     }
 }

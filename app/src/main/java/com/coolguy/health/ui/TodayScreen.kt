@@ -74,6 +74,7 @@ fun HealthApp(vm: HealthViewModel = viewModel()) {
     val snackbar = remember { SnackbarHostState() }
     var showSettings by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var showBp by remember { mutableStateOf(false) }
     var ringCenter by remember { mutableStateOf<Offset?>(null) }
     val celebrate by vm.celebrate.collectAsState()
 
@@ -133,6 +134,7 @@ fun HealthApp(vm: HealthViewModel = viewModel()) {
                         vm.removeLastCup()
                     },
                 )
+                BpCard(readings = data.readings, today = today, onOpen = { showBp = true })
                 WeekStrip(
                     data = data,
                     today = today,
@@ -147,15 +149,27 @@ fun HealthApp(vm: HealthViewModel = viewModel()) {
     if (showSettings) {
         SettingsSheet(
             settings = data.settings,
+            pausedToday = data.settings.pausedOn == todayKey,
             onDismiss = { showSettings = false },
             onSave = { goal, cup ->
                 vm.saveSettings(goal, cup)
                 showSettings = false
             },
+            onToggleReminder = vm::setReminderEnabled,
+            onTogglePauseToday = vm::setPausedToday,
         )
     }
     if (showHistory) {
         HistorySheet(data = data, onDismiss = { showHistory = false })
+    }
+    if (showBp) {
+        BpSheet(
+            readings = data.readings,
+            today = today,
+            onDismiss = { showBp = false },
+            onSave = vm::saveReading,
+            onDelete = vm::removeReading,
+        )
     }
 }
 
