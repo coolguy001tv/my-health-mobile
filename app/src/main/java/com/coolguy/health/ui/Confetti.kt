@@ -1,4 +1,4 @@
-package com.coolguy.workbench.ui
+package com.coolguy.health.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing

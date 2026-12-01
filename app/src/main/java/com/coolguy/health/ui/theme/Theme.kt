@@ -1,4 +1,4 @@
-package com.coolguy.workbench.ui.theme
+package com.coolguy.health.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun WorkbenchTheme(content: @Composable () -> Unit) {
+fun HealthTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colorScheme = when {

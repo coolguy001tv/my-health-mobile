@@ -1,4 +1,4 @@
-package com.coolguy.workbench.ui
+package com.coolguy.health.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,8 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.coolguy.workbench.data.Settings
-import com.coolguy.workbench.data.WaterLogic
+import com.coolguy.health.data.Settings
+import com.coolguy.health.data.WaterLogic
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

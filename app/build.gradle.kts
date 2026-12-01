@@ -13,11 +13,11 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.coolguy.workbench"
+    namespace = "com.coolguy.health"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.coolguy.workbench"
+        applicationId = "com.coolguy.health"
         minSdk = 26
         targetSdk = 35
         versionCode = 2

@@ -1,4 +1,4 @@
-package com.coolguy.workbench.data
+package com.coolguy.health.data
 
 import kotlinx.serialization.Serializable
 

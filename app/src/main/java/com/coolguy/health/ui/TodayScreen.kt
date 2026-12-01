@@ -1,4 +1,4 @@
-package com.coolguy.workbench.ui
+package com.coolguy.health.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -51,10 +51,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.coolguy.workbench.WorkbenchViewModel
-import com.coolguy.workbench.data.AppData
-import com.coolguy.workbench.data.DayRecord
-import com.coolguy.workbench.data.WaterLogic
+import com.coolguy.health.HealthViewModel
+import com.coolguy.health.data.AppData
+import com.coolguy.health.data.DayRecord
+import com.coolguy.health.data.WaterLogic
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -68,7 +68,7 @@ private val WEEKDAY = listOf("一", "二", "三", "四", "五", "六", "日")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkbenchApp(vm: WorkbenchViewModel = viewModel()) {
+fun HealthApp(vm: HealthViewModel = viewModel()) {
     val data by vm.data.collectAsState()
     val haptic = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
@@ -102,7 +102,7 @@ fun WorkbenchApp(vm: WorkbenchViewModel = viewModel()) {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("工作台") },
+                    title = { Text("我的健康") },
                     actions = { TextButton(onClick = { showSettings = true }) { Text("设置") } },
                 )
             },

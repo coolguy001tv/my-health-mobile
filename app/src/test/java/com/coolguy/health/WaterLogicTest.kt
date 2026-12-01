@@ -1,10 +1,10 @@
-package com.coolguy.workbench
+package com.coolguy.health
 
-import com.coolguy.workbench.data.AppData
-import com.coolguy.workbench.data.CupRecord
-import com.coolguy.workbench.data.DayRecord
-import com.coolguy.workbench.data.Settings
-import com.coolguy.workbench.data.WaterLogic
+import com.coolguy.health.data.AppData
+import com.coolguy.health.data.CupRecord
+import com.coolguy.health.data.DayRecord
+import com.coolguy.health.data.Settings
+import com.coolguy.health.data.WaterLogic
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

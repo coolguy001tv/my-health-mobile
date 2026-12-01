@@ -1,11 +1,11 @@
-package com.coolguy.workbench
+package com.coolguy.health
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.coolguy.workbench.data.AppData
-import com.coolguy.workbench.data.WaterLogic
-import com.coolguy.workbench.data.WorkbenchStore
+import com.coolguy.health.data.AppData
+import com.coolguy.health.data.WaterLogic
+import com.coolguy.health.data.HealthStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class WorkbenchViewModel(app: Application) : AndroidViewModel(app) {
+class HealthViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val store = WorkbenchStore(app)
+    private val store = HealthStore(app)
 
     val data: StateFlow<AppData> =
         store.data.stateIn(viewModelScope, SharingStarted.Eagerly, AppData())
