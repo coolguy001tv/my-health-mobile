@@ -7,3 +7,4 @@ keystore/
 *.iml
 .kotlin/
 captures/
+backups/

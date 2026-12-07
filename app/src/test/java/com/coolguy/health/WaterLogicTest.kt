@@ -157,4 +157,23 @@ class WaterLogicTest {
         val restored = Json.decodeFromString(AppData.serializer(), encoded)
         assertEquals(data, restored)
     }
+
+    @Test
+    fun `time unknown cup round trips and still counts toward goal`() {
+        val data = AppData(
+            days = mapOf(
+                today to DayRecord(
+                    goalMl = 2000,
+                    cupMl = 500,
+                    records = List(4) { CupRecord(null, 500) },
+                ),
+            ),
+        )
+        val encoded = Json.encodeToString(AppData.serializer(), data)
+        val restored = Json.decodeFromString(AppData.serializer(), encoded)
+
+        assertNull(restored.days.getValue(today).records.first().atEpochMs)
+        assertEquals(2000, WaterLogic.totalMl(restored.days.getValue(today)))
+        assertTrue(WaterLogic.isGoalMet(restored.days.getValue(today)))
+    }
 }

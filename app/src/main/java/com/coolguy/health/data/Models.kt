@@ -27,7 +27,7 @@ data class DayRecord(
 )
 
 @Serializable
-data class CupRecord(val atEpochMs: Long, val ml: Int)
+data class CupRecord(val atEpochMs: Long? = null, val ml: Int)
 
 @Serializable
 data class BpReading(
