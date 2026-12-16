@@ -19,7 +19,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-private const val DURATION_MS = 2000
+private const val FLIGHT_S = 2f // seconds a piece stays in the air
+private const val FADE_S = 0.8f // alpha fades to zero over this tail
+internal const val MAX_DELAY_S = 0.1f // largest random start delay
+// Simulated time the animation covers. Must reach past the last piece's flight,
+// otherwise delayed pieces are still drawn on the frame the animation settles on.
+internal const val BURST_S = FLIGHT_S + MAX_DELAY_S
 
 private class Piece(
     val angle: Float,
@@ -31,6 +36,13 @@ private class Piece(
     val rotation: Float, // radians
     val spin: Float, // radians per second
 )
+
+// Alpha of a piece that started `delay` seconds in, `elapsed` seconds into the burst.
+internal fun pieceAlpha(elapsed: Float, delay: Float): Float {
+    val t = elapsed - delay
+    if (t <= 0f) return 0f
+    return ((FLIGHT_S - t) / FADE_S).coerceIn(0f, 1f)
+}
 
 // One full-screen burst from `center` per `trigger` increment; draws nothing once finished.
 @Composable
@@ -50,7 +62,7 @@ fun Confetti(trigger: Int, center: Offset?, modifier: Modifier = Modifier) {
             Piece(
                 angle = random.nextFloat() * 2f * PI.toFloat(),
                 speed = 120f + random.nextFloat() * 380f,
-                delay = random.nextFloat() * 0.1f,
+                delay = random.nextFloat() * MAX_DELAY_S,
                 width = 6f + random.nextFloat() * 7f,
                 height = 3f + random.nextFloat() * 4f,
                 color = palette[index % palette.size],
@@ -62,10 +74,10 @@ fun Confetti(trigger: Int, center: Offset?, modifier: Modifier = Modifier) {
     LaunchedEffect(trigger) {
         if (trigger == 0) return@LaunchedEffect
         progress.snapTo(0f)
-        progress.animateTo(1f, tween(DURATION_MS, easing = LinearEasing))
+        progress.animateTo(1f, tween((BURST_S * 1000).toInt(), easing = LinearEasing))
     }
     Canvas(modifier) {
-        val elapsed = progress.value * DURATION_MS / 1000f
+        val elapsed = progress.value * BURST_S
         val origin = center ?: Offset(size.width / 2f, size.height * 0.3f)
         val gravity = 360.dp.toPx()
         for (piece in pieces) {
@@ -74,8 +86,8 @@ fun Confetti(trigger: Int, center: Offset?, modifier: Modifier = Modifier) {
             val speed = piece.speed.dp.toPx()
             val x = origin.x + cos(piece.angle) * speed * t
             val y = origin.y + sin(piece.angle) * speed * t + 0.5f * gravity * t * t
-            // Fade over the last 0.8s so the end lands quietly.
-            val alpha = ((DURATION_MS / 1000f - t) / 0.8f).coerceIn(0f, 1f)
+            // Fade over the last FADE_S so the end lands quietly.
+            val alpha = pieceAlpha(elapsed, piece.delay)
             if (alpha <= 0f) continue
             val w = piece.width.dp.toPx()
             val h = piece.height.dp.toPx()
