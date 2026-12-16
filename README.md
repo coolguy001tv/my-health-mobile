@@ -10,6 +10,7 @@
 ## 文档
 
 - [GLOSSARY.md](GLOSSARY.md)：领域术语
+- [docs/PRODUCT.md](docs/PRODUCT.md)：产品原则、使用情境与范围取舍
 - [docs/adr/](docs/adr/)：关键决策记录
 - [docs/ROADMAP.md](docs/ROADMAP.md)：路线图
 

@@ -17,3 +17,7 @@ Issue 以 GitHub issues 的形式存放在本仓库，通过 `gh` CLI 读写。�
 ### Domain docs
 
 单上下文：仓库根目录的 `GLOSSARY.md` 与 `docs/adr/`。详见 `docs/agents/domain.md`。
+
+### Product docs
+
+调整提醒、记录模块或产品范围前，先读 `docs/PRODUCT.md` 与 `docs/ROADMAP.md`：前者记录为什么这样取舍和明确不做的事项，后者区分已实现与仅是候选的功能。
