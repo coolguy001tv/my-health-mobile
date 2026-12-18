@@ -8,3 +8,8 @@ keystore/
 .kotlin/
 captures/
 backups/
+
+# 微休息动作指南的第三方示范图仅保存在本机，不随公开仓库分发。
+# 原图放在 artwork-src/，App 实际打包的是 app/src/main/assets/micro_break_guide/ 下的压缩图。
+artwork-src/
+app/src/main/assets/micro_break_guide/

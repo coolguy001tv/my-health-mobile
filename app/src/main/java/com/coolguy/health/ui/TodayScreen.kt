@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -66,9 +68,25 @@ private val DATE_FMT = DateTimeFormatter.ofPattern("M月d日 EEEE", Locale.CHINA
 private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm")
 private val WEEKDAY = listOf("一", "二", "三", "四", "五", "六", "日")
 
+@Composable
+fun HealthApp(
+    vm: HealthViewModel = viewModel(),
+    navState: GuideNavState = GuideNavState(),
+    onOpenGuide: () -> Unit = {},
+    onBack: () -> Unit = {},
+) {
+    when (navState.screen) {
+        AppScreen.Home -> HomeScreen(vm = vm, onOpenGuide = onOpenGuide)
+        AppScreen.Guide -> MicroBreakGuideScreen(
+            requestId = navState.guideRequestId,
+            onBack = onBack,
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HealthApp(vm: HealthViewModel = viewModel()) {
+private fun HomeScreen(vm: HealthViewModel, onOpenGuide: () -> Unit) {
     val data by vm.data.collectAsState()
     val haptic = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
@@ -118,6 +136,7 @@ fun HealthApp(vm: HealthViewModel = viewModel()) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(today.format(DATE_FMT), style = MaterialTheme.typography.titleMedium)
+                MicroBreakGuideEntry(onClick = onOpenGuide)
                 WaterCard(
                     ml = ml,
                     goalMl = goalMl,
@@ -170,6 +189,46 @@ fun HealthApp(vm: HealthViewModel = viewModel()) {
             onSave = vm::saveReading,
             onDelete = vm::removeReading,
         )
+    }
+}
+
+@Composable
+private fun MicroBreakGuideEntry(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    "微休息动作指南",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "收下巴、肩胛后缩的图文对照",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                )
+            }
+            Text(
+                "查看 ›",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }
 

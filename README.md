@@ -4,6 +4,7 @@
 
 - 喝水：默认目标 2000 ml、每杯 500 ml（均可在设置里改，默认 4 杯达标）；点"喝一杯"记录，可撤销，允许超额；最近 7 天 + 全部历史（只读）
 - 微休息提醒：工作日 9:45–17:15 共 7 次本地通知（午休不提醒），可在设置里关闭或暂停当天
+- 微休息动作指南：首页固定入口，点按微休息通知直接打开；收下巴、肩胛后缩有图文示范和步骤，远眺、起身有简短说明，只读不打卡
 - 血压记录：收缩压 / 舒张压 / 可选心率，倒序列表，可删除
 - 纯本地存储（DataStore + JSON），无网络权限
 
@@ -13,6 +14,7 @@
 - [docs/PRODUCT.md](docs/PRODUCT.md)：产品原则、使用情境与范围取舍
 - [docs/adr/](docs/adr/)：关键决策记录
 - [docs/ROADMAP.md](docs/ROADMAP.md)：路线图
+- [docs/micro-break-guide-sources.md](docs/micro-break-guide-sources.md)：微休息动作指南的内容与图片来源
 
 ## 开发
 
@@ -22,6 +24,15 @@
 .\gradlew.bat :app:testDebugUnitTest
 .\gradlew.bat :app:assembleDebug
 ```
+
+## 微休息动作指南图片（仅本机）
+
+指南使用的第三方示范图不提交到公开仓库，以下目录都被 `.gitignore` 忽略：
+
+- `artwork-src/micro-break-guide/`：本机保存的原图。
+- `app/src/main/assets/micro_break_guide/`：随 APK 打包的压缩图，文件名为 `chin_tuck.webp` 和 `scapular_retraction.webp`。
+
+本机有这两个资产时显示完整图文；干净 clone 没有图片仍可正常构建和使用文字指南，页面会提示「本机未安装示范图」。来源、压缩参数和使用边界见 [docs/micro-break-guide-sources.md](docs/micro-break-guide-sources.md)。
 
 ## 发布 APK
 
