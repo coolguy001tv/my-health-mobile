@@ -9,7 +9,8 @@ keystore/
 captures/
 backups/
 
-# 微休息动作指南的第三方示范图仅保存在本机，不随公开仓库分发。
-# 原图放在 artwork-src/，App 实际打包的是 app/src/main/assets/micro_break_guide/ 下的压缩图。
-artwork-src/
-app/src/main/assets/micro_break_guide/
+# 微休息动作指南的自制示范图随仓库提交：原图在 artwork-src/micro-break-guide/，
+# App 实际打包的是 app/src/main/assets/micro_break_guide/ 下的压缩图。
+# 旧版第三方示范图仅保存在本机，不随公开仓库分发。
+artwork-src/micro-break-guide/chin_tuck_summitorthopedics_original.png
+artwork-src/micro-break-guide/scapular_retraction_healthcentral_original.jpg

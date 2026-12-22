@@ -25,14 +25,14 @@
 .\gradlew.bat :app:assembleDebug
 ```
 
-## 微休息动作指南图片（仅本机）
+## 微休息动作指南图片
 
-指南使用的第三方示范图不提交到公开仓库，以下目录都被 `.gitignore` 忽略：
+指南的两张示范图是自制原创图，原图和随 APK 打包的压缩图都随仓库提供：
 
-- `artwork-src/micro-break-guide/`：本机保存的原图。
-- `app/src/main/assets/micro_break_guide/`：随 APK 打包的压缩图，文件名为 `chin_tuck.webp` 和 `scapular_retraction.webp`。
+- `artwork-src/micro-break-guide/`：原图（2026-12-22 上传的 `snowcamo` 版本）。
+- `app/src/main/assets/micro_break_guide/`：压缩后的 `chin_tuck.webp` 和 `scapular_retraction.webp`。
 
-本机有这两个资产时显示完整图文；干净 clone 没有图片仍可正常构建和使用文字指南，页面会提示「本机未安装示范图」。来源、压缩参数和使用边界见 [docs/micro-break-guide-sources.md](docs/micro-break-guide-sources.md)。
+图片缺失或无法解码时，页面仍保留全部文字并提示「本机未安装示范图」。来源、压缩参数和使用边界见 [docs/micro-break-guide-sources.md](docs/micro-break-guide-sources.md)，取舍见 [ADR-0007](docs/adr/0007-guide-images-in-repo.md)。
 
 ## 发布 APK
 

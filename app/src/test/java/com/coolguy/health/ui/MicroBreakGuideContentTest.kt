@@ -61,7 +61,7 @@ class MicroBreakGuideContentTest {
     }
 
     @Test
-    fun `figures use the local-only asset paths`() {
+    fun `figures use the bundled asset paths`() {
         assertEquals(
             listOf("micro_break_guide/chin_tuck.webp", "micro_break_guide/scapular_retraction.webp"),
             actions.take(2).mapNotNull { it.image?.assetPath },
@@ -73,8 +73,10 @@ class MicroBreakGuideContentTest {
     fun `both content and image sources remain visible in the guide data`() {
         assertTrue(MicroBreakGuideContent.contentSources.size >= 4)
         assertTrue(MicroBreakGuideContent.contentSources.any { it.contains("NHS") })
-        assertTrue(MicroBreakGuideContent.imageSources.any { it.contains("Summit Orthopedics") })
-        assertTrue(MicroBreakGuideContent.imageSources.any { it.contains("HealthCentral") })
+        assertEquals(2, MicroBreakGuideContent.imageSources.size)
+        assertTrue(MicroBreakGuideContent.imageSources.all { it.contains("自制") })
+        assertFalse(MicroBreakGuideContent.imageSources.any { it.contains("Summit Orthopedics") })
+        assertFalse(MicroBreakGuideContent.imageSources.any { it.contains("HealthCentral") })
         assertFalse(MicroBreakGuideContent.DISCLAIMER.isBlank())
     }
 }

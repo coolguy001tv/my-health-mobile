@@ -35,7 +35,7 @@ object MicroBreakGuideContent {
 
     private val scapularRetractionImage = GuideImageSpec(
         assetPath = "micro_break_guide/scapular_retraction.webp",
-        contentDescription = "肩胛后缩动作示范：左右并排的背面插图，左侧肩膀放松，右侧红色箭头指向肩胛骨向内收的结束姿势",
+        contentDescription = "肩胛后缩动作示范：左右并排的背面真人照，左侧肩膀放松，右侧红色箭头指向肩胛骨向内收的结束姿势",
         startLabel = "坐直，肩膀放松",
         endLabel = "肩胛骨向后、向下轻收",
     )
@@ -113,7 +113,7 @@ object MicroBreakGuideContent {
     )
 
     val imageSources: List<String> = listOf(
-        "收下巴图：Summit Orthopedics · Retraction / Chin Tuck",
-        "肩胛后缩图：HealthCentral · Scapular Squeeze",
+        "收下巴图：自制示范图",
+        "肩胛后缩图：自制示范图",
     )
 }

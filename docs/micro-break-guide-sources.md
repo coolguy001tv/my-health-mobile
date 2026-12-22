@@ -1,6 +1,6 @@
 # 微休息动作指南：内容与图片来源
 
-核验日期：2026-12-18。本文记录 App 内《微休息动作指南》的文字口径、来源和未采用候选，供以后核对、改文案或更换图片时使用。功能定位见 [PRODUCT.md](PRODUCT.md)，图片存放取舍见 [ADR-0006](adr/0006-local-guide-images.md)。
+核验日期：2026-12-18；示范图更新：2026-12-22。本文记录 App 内《微休息动作指南》的文字口径、来源和示范图，供以后核对、改文案或更换图片时使用。功能定位见 [PRODUCT.md](PRODUCT.md)，图片存放取舍见 [ADR-0007](adr/0007-guide-images-in-repo.md)（取代 [ADR-0006](adr/0006-local-guide-images.md)）。
 
 ## 文字口径
 
@@ -37,15 +37,16 @@
 
 ## 示范图
 
-两张最终采用图都是本机文件，不是仓库跟踪的资源。公开仓库只包含代码、文字和缺图降级逻辑。
+2026-12-22 起，两张最终采用图均为仓库所有者自制的原创图，原图和压缩后的 WebP 都随仓库提交。
 
-| 动作 | 采用图片 | 来源与直链 | 本机文件与处理 |
+| 动作 | 采用图片 | 原图文件 | App 内文件 |
 | --- | --- | --- | --- |
-| 收下巴 | Summit Orthopedics《Retraction / Chin Tuck》的真人彩色两格照片，左为起始、右为结束 | [来源页](https://www.summitortho.com/find-care/services-conditions/back-neck-spine/treatments/spine-exercises-library/retraction-chin-tuck/) · [原图](https://www.summitortho.com/wp-content/uploads/2016/02/ChinTuck_web_895x550.png) | 原图 895×550，存于 `artwork-src/micro-break-guide/chin_tuck_summitorthopedics_original.png`；App 压缩为 895×550 WebP（quality 88，约 41 KB），存于 `app/src/main/assets/micro_break_guide/chin_tuck.webp` |
-| 肩胛后缩 | HealthCentral 的 Scapular Squeeze 背面双态插图，右图带红色向内箭头；画面为坐在床沿 | [来源页](https://remedyhealth.shorthandstories.com/your-guide-to-chronic-friendly-exercise-snacks/) · [原图](https://remedyhealth.shorthandstories.com/your-guide-to-chronic-friendly-exercise-snacks/assets/jQ5zp2wgXq/padula_hc_scapularsqueeze-4096x3095.jpg) | 原图 4096×3095、约 1.07 MB，存于 `artwork-src/micro-break-guide/scapular_retraction_healthcentral_original.jpg`；App 将长边缩到 1600 px 后存为 1600×1209 WebP（quality 82，约 111 KB），存于 `app/src/main/assets/micro_break_guide/scapular_retraction.webp` |
+| 收下巴 | 自制的真人侧面两格照，左为起始、右为结束；右图有白色竖线标示颈部位置 | `artwork-src/micro-break-guide/2026-12-22-chin_tuck_snowcamo_v4.jpg`（1959×1204，约 313 KB） | 长边缩到 1600 px、quality 85，存为 `app/src/main/assets/micro_break_guide/chin_tuck.webp`（1600×983，约 87 KB） |
+| 肩胛后缩 | 自制的背面双态真人照，右图带红色向内箭头 | `artwork-src/micro-break-guide/2026-12-22-scapular_retraction_snowcamo_v1.jpg`（1766×1335，约 465 KB） | 长边缩到 1600 px、quality 85，存为 `app/src/main/assets/micro_break_guide/scapular_retraction.webp`（1600×1210，约 156 KB） |
 
 ### 使用边界
 
-- **只用图，不照搬图源页面的剂量。** Summit Orthopedics 原页面写的是站姿、保持 2 秒、10 次、2 组、每日 2 次；App 只借用它清楚的起始/结束头位，坐姿与 5–10 秒 × 5 次来自 NHS 文字。HealthCentral 原图是坐在床沿、强调向内夹；App 的「坐直、向后向下、不耸肩、保持约 10 秒」以 NHS 说明为准，图和中文标签负责帮助辨认方向。图片看不到的要求由页面文字补足。
-- **版权**：两张图仍归各自出版方所有，不是开放许可。App 为个人自用、不公开分发，图片仅保存在本机且不进公开仓库；如果以后公开分发 App 或仓库，应换成开放许可或原创图。页面底部保留图源名称，方便替换与追溯。
-- **没有采用的候选**：NHS Liverpool 的收下巴图只有 288×135，画面糊且只画上半身；Mayo Clinic 的 A/B 图 632×350、无箭头且不显示椅子，作为核对参考未打包；RP-210 为整张英文海报且非临床机构出品；Thrive、One Medical 等图文字遮挡多、动作差异较小；Physiopedia 的肩胛图特别许可不向他人开放。最终以「动作方向是否一眼看懂、能否看清起始和结束」为选图标准。
+- **图和文字各司其职。** 动作剂量、姿势要求和帮助说明仍以 NHS 等公开材料为准（见上文「文字口径」）；示范图负责帮助辨认起始与结束方向，图片看不到的要求由页面文字补足。
+- **图片与署名**：两张图由仓库所有者自制并随仓库提供，不再受旧版第三方图的版权限制；页面底部的示范图来源显示为「自制示范图」。
+- **旧版第三方图**：收下巴旧图来自 Summit Orthopedics《Retraction / Chin Tuck》，肩胛后缩旧图来自 HealthCentral《Scapular Squeeze》。旧图及原图仍留在本机，但不进仓库、不再打包，也不再在界面署名。
+- **旧版没有采用的候选**（仅供换图时参考）：NHS Liverpool 的收下巴图只有 288×135，画面糊且只画上半身；Mayo Clinic 的 A/B 图 632×350、无箭头且不显示椅子，作为核对参考未打包；RP-210 为整张英文海报且非临床机构出品；Thrive、One Medical 等图文字遮挡多、动作差异较小；Physiopedia 的肩胛图特别许可不向他人开放。选图标准仍是「动作方向是否一眼看懂、能否看清起始和结束」。
